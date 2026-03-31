@@ -1,0 +1,43 @@
+{
+  "name": "ozon-mcp",
+  "version": "0.2.0",
+  "description": "MCP server for Ozon Seller API (v3). 12 tools for product management, orders, analytics, finance.",
+  "type": "module",
+  "main": "src/index.js",
+  "bin": {
+    "ozon-mcp": "src/index.js"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "start:http": "node src/index.js --http",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/theYahia/ozon-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "ozon",
+    "seller-api",
+    "marketplace",
+    "ecommerce"
+  ],
+  "author": "theYahia",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/theYahia/ozon-mcp/issues"
+  },
+  "homepage": "https://github.com/theYahia/ozon-mcp#readme",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "vitest": "^3.1.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

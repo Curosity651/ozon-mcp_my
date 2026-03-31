@@ -1,0 +1,23 @@
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      OZON_CLIENT_ID:
+        type: string
+        description: Ozon Seller API Client ID
+      OZON_API_KEY:
+        type: string
+        description: Ozon Seller API Key
+    required:
+      - OZON_CLIENT_ID
+      - OZON_API_KEY
+  commandFunction: |-
+    (config) => ({
+      command: "node",
+      args: ["src/index.js"],
+      env: {
+        OZON_CLIENT_ID: config.OZON_CLIENT_ID,
+        OZON_API_KEY: config.OZON_API_KEY,
+      },
+    })
