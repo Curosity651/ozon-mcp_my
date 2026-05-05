@@ -1,11 +1,47 @@
 #!/usr/bin/env node
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
 import { OzonClient } from "./ozon-client.js";
 import { getToolDefinitions, routeTool } from "./tools.js";
 
 const CLIENT_ID = process.env.OZON_CLIENT_ID;
 const API_KEY = process.env.OZON_API_KEY;
+
+function toZodSchema(inputSchema = {}) {
+  const properties = inputSchema.properties || {};
+  const required = new Set(inputSchema.required || []);
+  const shape = {};
+
+  for (const [key, prop] of Object.entries(properties)) {
+    let field = z.any();
+
+    switch (prop.type) {
+      case "string":
+        field = z.string();
+        if (Array.isArray(prop.enum) && prop.enum.length > 0) {
+          field = z.enum(prop.enum);
+        }
+        break;
+      case "number":
+        field = z.number();
+        break;
+      case "array":
+        field = z.array(z.any());
+        break;
+      case "object":
+        field = z.record(z.any()).or(z.object({}));
+        break;
+      default:
+        field = z.any();
+    }
+
+    if (!required.has(key)) field = field.optional();
+    shape[key] = field;
+  }
+
+  return z.object(shape).passthrough();
+}
 
 function createServer() {
   const server = new McpServer({ name: "ozon-mcp", version: "0.2.0" });
@@ -13,7 +49,10 @@ function createServer() {
   const tools = getToolDefinitions();
 
   for (const tool of tools) {
-    server.tool(tool.name, tool.description, tool.inputSchema, async (args) => {
+    server.registerTool(tool.name, {
+      description: tool.description,
+      inputSchema: toZodSchema(tool.inputSchema),
+    }, async (args) => {
       try {
         const { path, body } = routeTool(tool.name, args);
         const result = await client.post(path, body);

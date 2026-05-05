@@ -2,9 +2,6 @@ export function getToolDefinitions() {
   return [
     { name: "list_products", description: "List products in your Ozon store. Paginated via last_id + limit.", inputSchema: { type: "object", properties: { last_id: { type: "string", default: "" }, limit: { type: "number", default: 100 } } } },
     { name: "get_product", description: "Get detailed info for products by offer_id, product_id, or sku.", inputSchema: { type: "object", properties: { offer_id: { type: "array", items: { type: "string" } }, product_id: { type: "array", items: { type: "number" } }, sku: { type: "array", items: { type: "number" } } } } },
-    { name: "create_product", description: "Import (create) new products. Pass array of product objects.", inputSchema: { type: "object", properties: { items: { type: "array", items: { type: "object" } } }, required: ["items"] } },
-    { name: "update_stocks", description: "Update stock quantities. Array of {offer_id, product_id, stock, warehouse_id}.", inputSchema: { type: "object", properties: { stocks: { type: "array", items: { type: "object" } } }, required: ["stocks"] } },
-    { name: "update_prices", description: "Update prices. Array of {offer_id, product_id, price, old_price, min_price}.", inputSchema: { type: "object", properties: { prices: { type: "array", items: { type: "object" } } }, required: ["prices"] } },
     { name: "get_categories", description: "Get Ozon product category tree.", inputSchema: { type: "object", properties: { category_id: { type: "number" }, language: { type: "string", default: "DEFAULT" } } } },
     { name: "get_orders", description: "List FBS orders (postings). Paginated via offset + limit.", inputSchema: { type: "object", properties: { dir: { type: "string", enum: ["ASC", "DESC"], default: "DESC" }, filter: { type: "object" }, limit: { type: "number", default: 50 }, offset: { type: "number", default: 0 } } } },
     { name: "get_order", description: "Get a single FBS order by posting number.", inputSchema: { type: "object", properties: { posting_number: { type: "string" } }, required: ["posting_number"] } },
@@ -19,9 +16,6 @@ export function routeTool(name, args) {
   switch (name) {
     case "list_products": return { path: "/v3/product/list", body: { last_id: args.last_id || "", limit: args.limit || 100 } };
     case "get_product": return { path: "/v3/product/info/list", body: { offer_id: args.offer_id || [], product_id: args.product_id || [], sku: args.sku || [] } };
-    case "create_product": return { path: "/v3/product/import", body: { items: args.items } };
-    case "update_stocks": return { path: "/v1/product/import/stocks", body: { stocks: args.stocks } };
-    case "update_prices": return { path: "/v1/product/import/prices", body: { prices: args.prices } };
     case "get_categories": return { path: "/v2/category/tree", body: { category_id: args.category_id, language: args.language || "DEFAULT" } };
     case "get_orders": return { path: "/v3/posting/fbs/list", body: { dir: args.dir || "DESC", filter: args.filter || {}, limit: args.limit || 50, offset: args.offset || 0, with: args.with || {} } };
     case "get_order": return { path: "/v3/posting/fbs/get", body: { posting_number: args.posting_number, with: args.with || {} } };

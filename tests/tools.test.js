@@ -5,8 +5,8 @@ import { OzonClient } from "../src/ozon-client.js";
 describe("Tool definitions", () => {
   const tools = getToolDefinitions();
 
-  it("has exactly 12 tools", () => {
-    expect(tools).toHaveLength(12);
+  it("has exactly 9 tools", () => {
+    expect(tools).toHaveLength(9);
   });
 
   it("all tools have name, description, and inputSchema", () => {
@@ -18,8 +18,7 @@ describe("Tool definitions", () => {
   });
 
   const expectedNames = [
-    "list_products", "get_product", "create_product", "update_stocks",
-    "update_prices", "get_categories", "get_orders", "get_order",
+    "list_products", "get_product", "get_categories", "get_orders", "get_order",
     "get_analytics", "get_finance_report", "list_returns", "get_fbo_shipments",
   ];
 
@@ -35,9 +34,6 @@ describe("Endpoint routing", () => {
   const cases = [
     { tool: "list_products", expected: "/v3/product/list" },
     { tool: "get_product", expected: "/v3/product/info/list" },
-    { tool: "create_product", expected: "/v3/product/import", args: { items: [] } },
-    { tool: "update_stocks", expected: "/v1/product/import/stocks", args: { stocks: [] } },
-    { tool: "update_prices", expected: "/v1/product/import/prices", args: { prices: [] } },
     { tool: "get_categories", expected: "/v2/category/tree" },
     { tool: "get_orders", expected: "/v3/posting/fbs/list" },
     { tool: "get_order", expected: "/v3/posting/fbs/get", args: { posting_number: "123" } },
@@ -62,10 +58,6 @@ describe("Endpoint routing", () => {
     expect(routeTool("get_product", {}).path).not.toContain("/v2/");
   });
 
-  it("create_product does NOT use /v2/", () => {
-    expect(routeTool("create_product", { items: [] }).path).not.toContain("/v2/");
-  });
-
   it("get_orders does NOT use /v2/", () => {
     expect(routeTool("get_orders", {}).path).not.toContain("/v2/");
   });
@@ -85,7 +77,7 @@ describe("OzonClient validation", () => {
   });
 });
 
-describe("Mock API calls for all 12 tools", () => {
+describe("Mock API calls for all 9 tools", () => {
   let fetchSpy;
   let client;
 
@@ -103,9 +95,6 @@ describe("Mock API calls for all 12 tools", () => {
   const toolCalls = [
     { name: "list_products", args: {} },
     { name: "get_product", args: {} },
-    { name: "create_product", args: { items: [{ name: "Test" }] } },
-    { name: "update_stocks", args: { stocks: [{ stock: 10 }] } },
-    { name: "update_prices", args: { prices: [{ price: "100" }] } },
     { name: "get_categories", args: {} },
     { name: "get_orders", args: {} },
     { name: "get_order", args: { posting_number: "12345" } },
